@@ -51,10 +51,10 @@ func main() {
 
 		camera.Target = playerPos
 
-		//forward := rl.Vector3Subtract(camera.Target, camera.Position)
+		forward := rl.Vector3Subtract(playerPos, camera.Position)
 
-		//forward.Y = 0
-		//forward = rl.Vector3Normalize(forward)
+		forward.Y = 0
+		forward = rl.Vector3Normalize(forward)
 
 		//worldUp := rl.NewVector3(0.0, 1.0, 0.0)
 		//strafe := rl.Vector3CrossProduct(forward, worldUp)
@@ -79,6 +79,12 @@ func main() {
 		if playerPos.Y <= groundLevel {
 			playerPos.Y = groundLevel
 			isGrounded = true
+		}
+
+		if rl.IsKeyPressed(rl.KeyLeftShift) {
+			playerPos = rl.Vector3Add(playerPos, rl.Vector3Scale(forward, 5))
+			camera.Position = rl.Vector3Add(camera.Position, rl.Vector3Scale(forward, 5))
+			camera.Target = playerPos
 		}
 
 		if rl.IsKeyDown(rl.KeyW) {
@@ -122,6 +128,9 @@ func main() {
 		//camera.Target = playerPos
 
 		playerPos = camera.Target
+		camera.Up.Y = 1
+		camera.Up.X = 0
+		camera.Up.Z = 0
 
 		rl.BeginDrawing()
 
