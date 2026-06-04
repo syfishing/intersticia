@@ -1,6 +1,10 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"strconv"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 func main() {
 	rl.InitWindow(1920, 1080, "intersticia")
@@ -21,6 +25,12 @@ func main() {
 	/*camera.Position.X = playerPos.X
 	camera.Position.Z = playerPos.Z + 1
 	camera.Position.Y = playerPos.Y + 0.5*/
+
+	gravity := float32(-12.0)
+	jumpForce := float32(5.0)
+	groundLevel := float32(0.25)
+	playerVelocity := rl.NewVector3(0, 0, 0)
+	isGrounded := true
 
 	rl.SetTargetFPS(60)
 	rl.DisableCursor()
@@ -50,8 +60,26 @@ func main() {
 		//strafe := rl.Vector3CrossProduct(forward, worldUp)
 		//strafe = rl.Vector3Normalize(strafe)
 
-		//dt := rl.GetFrameTime()
+		deltaTime := rl.GetFrameTime()
 		//distance := moveSpeed * dt
+
+		if rl.IsKeyPressed(rl.KeySpace) && isGrounded {
+			playerVelocity.Y = jumpForce
+			isGrounded = false
+		}
+
+		if !isGrounded {
+			playerVelocity.Y += gravity * deltaTime
+		} else {
+			playerVelocity.Y = 0
+		}
+
+		playerPos.Y += playerVelocity.Y * deltaTime
+
+		if playerPos.Y <= groundLevel {
+			playerPos.Y = groundLevel
+			isGrounded = true
+		}
 
 		if rl.IsKeyDown(rl.KeyW) {
 			//cameraMovement.X = moveSpeed
@@ -108,6 +136,7 @@ func main() {
 		rl.EndMode3D()
 
 		rl.DrawText("intersticia (100% real)", 190, 200, 20, rl.Violet)
+		rl.DrawText(strconv.FormatFloat(float64(playerVelocity.Y), 'f', -1, 64), 1600, 600, 20, rl.Violet)
 
 		rl.EndDrawing()
 	}
